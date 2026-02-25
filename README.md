@@ -30,6 +30,34 @@ This skill is highly specialized and handles the historical quirks, breaking cha
 5. **Zero-Downtime Migrations**: Safe DDL operations for massive production tables using the "Shadow Table" approach and online index creation.
 6. **Diagnostics**: Health-check scripts to find unused indexes, calculate table bloat (dead tuples), and identify slow queries across engines.
 
+## 🚀 Installation & Usage
+
+To use this skill with your favorite AI CLI agent (like OpenCode, Claude Code, or Gemini CLI), you simply need to place it in the agent's designated `skills` directory.
+
+1. **Clone the repository**:
+
+   ```bash
+   git clone https://github.com/u1pns/skill-dba.git
+   ```
+
+2. **Move to your agent's skills folder**:
+   ```bash
+   # For OpenCode:
+   mv skill-dba ~/.config/opencode/skills/dba
+   ```
+
+> **💡 Pro Tip (Symlinking for Multiple Agents):**
+> If you use multiple AI CLI tools and want them all to share this DBA skill without duplicating files, keep the cloned repository in a central location (e.g., `~/ai-skills/`) and create a **symlink** to each agent's skill directory:
+>
+> ```bash
+> # 1. Clone to a central location
+> git clone https://github.com/u1pns/skill-dba.git ~/ai-skills/dba
+>
+> # 2. Create symlinks for your agents
+> ln -s ~/ai-skills/dba ~/.config/opencode/skills/dba
+> ln -s ~/ai-skills/dba ~/.claude/skills/dba
+> ```
+
 ## 📄 License
 
 MIT License

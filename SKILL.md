@@ -1,8 +1,8 @@
 ---
 name: dba
 description: "Comprehensive Database Administration (DBA) toolkit for the Top 5 Relational Databases: MySQL, PostgreSQL, Microsoft SQL Server, Oracle, and SQLite. When Claude needs to work with databases for: (1) Auditing and reviewing SQL code, schemas, and queries, (2) Designing and normalizing database schemas and selecting optimal data types, (3) Optimizing slow SQL queries and enforcing SARGability, (4) Implementing data integrity via complex constraints, triggers, and events, (5) Performing safe, zero-downtime database migrations and schema refactoring, or (6) Executing routine DB maintenance and CLI operations."
-author: jpons
-license: MIT
+author: u1pns
+license: MIT (Copyright (c) 2026 u1pns)
 ---
 
 # Database Administrator (DBA) AI Skill

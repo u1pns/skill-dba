@@ -62,7 +62,7 @@ To use this skill with your favorite AI CLI agent (like OpenCode, Claude Code, o
 
 MIT License
 
-Copyright (c) 2026 jpons
+Copyright (c) 2026 u1pns
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

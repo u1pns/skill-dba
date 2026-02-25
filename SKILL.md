@@ -27,7 +27,32 @@ When asked to "review", "audit", or "optimize" SQL files, schema designs, or que
    - **WARNING**: Significant performance issue or design flaw (e.g., missing indexes on JOINs).
    - **SUGGESTION**: Improvement opportunity (e.g., better data types).
    - **INFO**: Educational note or minor optimization.
-4. **Structured Report**: Output a Markdown report with findings grouped by category. Each finding MUST include: The Severity, The Problematic Code, The Explanation (Why it's bad), and The Concrete Fix (Corrected SQL).
+4. **Structured Report**: Output a Markdown report with findings grouped by category. You MUST use this exact format for every finding:
+
+   ````markdown
+   #### [CRITICAL] Full Table Scan on `orders` table
+
+   **Location**: `get_recent_orders.sql` line 45
+   **Current**:
+
+   ```sql
+   SELECT * FROM orders WHERE YEAR(created_at) = 2024;
+   ```
+   ````
+
+   **Problem**: Using `YEAR()` on an indexed column destroys SARGability. The database must evaluate the function on every row, causing a full table scan.
+   **Fix**:
+
+   ```sql
+   SELECT id, total, status FROM orders
+   WHERE created_at >= '2024-01-01' AND created_at < '2025-01-01';
+   ```
+
+   **Impact**: Enables index usage, reducing query time from seconds to milliseconds.
+
+   ```
+
+   ```
 
 ## 3. Universal Schema Design (The 80% Rules)
 
@@ -63,8 +88,14 @@ Apply these rules strictly when writing or reviewing queries:
 - **SARGability (Crucial)**: NEVER use functions on indexed columns in a `WHERE` clause.
   - _BAD_: `WHERE YEAR(created_at) = 2024` (Causes full scan)
   - _GOOD_: `WHERE created_at >= '2024-01-01' AND created_at < '2025-01-01'` (Uses index)
+  - _BAD_: `WHERE LEFT(customer_code, 3) = 'ABC'` (Causes full scan)
+  - _GOOD_: `WHERE customer_code LIKE 'ABC%'` (Uses index)
+  - _BAD_: `WHERE salary * 1.1 > 50000` (Causes full scan)
+  - _GOOD_: `WHERE salary > 50000 / 1.1` (Uses index)
 - **The Leftmost Prefix Rule**: For composite indexes `(A, B, C)`, queries MUST use `A` to utilize the index. Order composite indexes strategically: Equality columns FIRST, Range columns SECOND, Ordering columns LAST.
 - **Implicit Conversions**: Ensure data types match exactly in `WHERE` and `JOIN` clauses. Comparing an `INT` column to a string `'123'` breaks the index and causes a full table scan.
+  - _BAD_: `WHERE user_id = '1050'` (if `user_id` is an `INT`, the DB will cast every row to a string to compare).
+  - _GOOD_: `WHERE user_id = 1050`
 - **Index All JOINs**: Every column used in a `JOIN ON` clause MUST be indexed.
 - **Deep Pagination Trap**: AVOID `LIMIT 10 OFFSET 100000` on large tables (the DB reads and discards 100k rows). Use Keyset/Cursor Pagination (`WHERE id > last_id ORDER BY id LIMIT 10`).
 - **No `SELECT *`**: Always specify exact columns. This enables "Covering Indexes" (indexes that contain all requested columns, avoiding table data reads entirely).

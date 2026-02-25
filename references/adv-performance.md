@@ -100,18 +100,59 @@ In Oracle, you generate the plan and then read it from a specialized table.
 
 ## 2. Advanced Indexing Scenarios
 
-### 2.1 Subqueries vs. JOINs
+### 2.1 The Subquery vs JOIN Trap
 
-Avoid correlated subqueries where the inner query depends on the outer query (e.g., `SELECT ... FROM t1 WHERE col IN (SELECT col FROM t2 WHERE t1.id = t2.t1_id)`). This forces the inner query to execute once _per row_ of the outer query.
+Avoid correlated subqueries where the inner query depends on the outer query. This forces the inner query to execute once _per row_ of the outer query (an O(N\*M) disaster).
 
-- **Rewrite**: Rewrite them as `JOIN`s or use `EXISTS` (which short-circuits) for better performance.
-- **Semi-joins**: Modern engines (MySQL 5.7+, Postgres) may auto-optimize `IN (SELECT ...)` into semi-joins, but always verify with EXPLAIN.
+- **BAD (O(N^2) complexity):**
+  ```sql
+  SELECT e.name, e.salary
+  FROM employees e
+  WHERE e.department_id IN (
+      SELECT d.id FROM departments d WHERE d.name = 'Sales'
+  );
+  ```
+- **GOOD (Set-based, index-friendly O(N+M) complexity):**
+  ```sql
+  SELECT e.name, e.salary
+  FROM employees e
+  JOIN departments d ON e.department_id = d.id
+  WHERE d.name = 'Sales';
+  ```
 
-### 2.2 OR Conditions
+### 2.2 Deep Pagination Death (`OFFSET`)
+
+Pagination with huge `OFFSET` values forces the engine to scan, count, and discard rows.
+
+- **BAD (Reads and discards 50,000 rows):**
+  ```sql
+  SELECT id, title FROM posts
+  ORDER BY created_at DESC
+  LIMIT 10 OFFSET 50000;
+  ```
+- **GOOD (Keyset / Cursor Pagination):**
+  ```sql
+  SELECT id, title FROM posts
+  WHERE created_at < '2024-03-15 10:00:00'
+  ORDER BY created_at DESC
+  LIMIT 10;
+  ```
+
+### 2.3 `OR` Conditions Killing Indexes
 
 `OR` conditions (`WHERE a = 1 OR b = 2`) often prevent the use of a single index.
 
-- **Rewrite**: Consider rewriting the query using `UNION ALL` or rely on the engine's `index_merge` optimization (if available and proven by EXPLAIN).
+- **BAD (Usually causes a full table scan):**
+  ```sql
+  SELECT * FROM users
+  WHERE status = 'banned' OR last_login < '2020-01-01';
+  ```
+- **GOOD (Uses two indexes and merges results in memory):**
+  ```sql
+  SELECT * FROM users WHERE status = 'banned'
+  UNION ALL
+  SELECT * FROM users WHERE last_login < '2020-01-01' AND status != 'banned';
+  ```
 
 ### 2.3 Prefix Indexes (MySQL Specific)
 

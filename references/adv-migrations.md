@@ -8,13 +8,35 @@ When performing schema changes or complex database migrations, always ensure dat
 
 Directly altering a large table (e.g., `ALTER TABLE orders ADD COLUMN status VARCHAR(20)`) locks the table in many engines (often taking minutes or hours) and can cause catastrophic application downtime.
 
-**The "Shadow Table" Approach (Universal for MySQL, SQLite, Postgres):**
+**The "Shadow Table" Approach (Universal Schema):**
 
-1. Create a new table with the desired schema (`orders_new`).
-2. Set up a trigger on the old table (`orders`) to replicate all `INSERT`/`UPDATE`/`DELETE` operations to `orders_new`.
-3. Backfill the existing data from `orders` to `orders_new` in small batches (e.g., 1000 rows at a time) during off-peak hours.
-4. Once caught up, swap the tables: `RENAME TABLE orders TO orders_old, orders_new TO orders;` (MySQL/Postgres) or `ALTER TABLE orders RENAME TO orders_old; ALTER TABLE orders_new RENAME TO orders;` (SQLite).
-5. Drop `orders_old` and the triggers after verifying everything works.
+```sql
+-- 1. Create the new table with the updated schema (e.g., adding an index or changing a type)
+CREATE TABLE orders_new (
+    id INT PRIMARY KEY,
+    status VARCHAR(20),
+    new_column BIGINT -- The change we wanted
+);
+
+-- 2. Create triggers to sync live changes
+CREATE TRIGGER sync_insert AFTER INSERT ON orders
+FOR EACH ROW INSERT INTO orders_new (id, status) VALUES (NEW.id, NEW.status);
+
+-- 3. Backfill data in small, non-blocking batches
+INSERT INTO orders_new (id, status)
+SELECT id, status FROM orders WHERE id BETWEEN 1 AND 1000;
+-- ... repeat for next chunks ...
+
+-- 4. The Atomic Swap (Zero downtime lock)
+-- In MySQL/Postgres:
+RENAME TABLE orders TO orders_old, orders_new TO orders;
+-- In SQLite:
+-- ALTER TABLE orders RENAME TO orders_old;
+-- ALTER TABLE orders_new RENAME TO orders;
+
+-- 5. Cleanup
+DROP TABLE orders_old;
+```
 
 ### 1.2 Changing Data Types (e.g., INT to BIGINT)
 

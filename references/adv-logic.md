@@ -51,6 +51,8 @@ Use sparingly. They are appropriate when:
 
 - **[MySQL] DEFINER vs INVOKER**: Always specify the security context explicitly (`SQL SECURITY DEFINER` vs `INVOKER`) to avoid permission escalation risks.
 - **[MySQL] Cursors are Evil**: Avoid cursors whenever set-based operations are possible. Cursors process row-by-row and are painfully slow. Rewrite logic to use `INSERT ... SELECT` instead.
+  - **BAD (Cursor)**: Looping through rows to calculate a discount and updating one by one.
+  - **GOOD (Set-based)**: `UPDATE orders SET total = total * 0.9 WHERE status = 'gold';`
 - **[PostgreSQL] Functions vs Procedures**: Historically used Functions (`RETURNS void`), but Postgres 11+ supports true Procedures (`CALL`) which can manage their own transactions (`COMMIT`/`ROLLBACK` inside the procedure).
 - **[PostgreSQL] STRICT / RETURNS NULL ON NULL INPUT**: Add this to a function definition so it instantly returns null if any argument is null, saving execution time.
 - **[SQL Server] SET NOCOUNT ON**: Always start stored procedures with `SET NOCOUNT ON`. It stops the server from sending the "x rows affected" message back to the client for every internal operation, drastically reducing network overhead.

@@ -1,6 +1,6 @@
 ---
 name: dba
-description: "Comprehensive Database Administration (DBA) toolkit for the Top 5 Relational Databases: MySQL, PostgreSQL, Microsoft SQL Server, Oracle, and SQLite. When Claude needs to work with databases for: (1) Auditing and reviewing SQL code, schemas, and queries, (2) Designing and normalizing database schemas and selecting optimal data types, (3) Optimizing slow SQL queries and enforcing SARGability, (4) Implementing data integrity via complex constraints, triggers, and events, (5) Performing safe, zero-downtime database migrations and schema refactoring, or (6) Executing routine DB maintenance and CLI operations."
+description: "Use when working with relational databases (MySQL, PostgreSQL, SQL Server, Oracle, SQLite): auditing SQL/schemas, designing or normalizing schemas, optimizing slow queries and SARGability, data integrity (constraints/triggers), zero-downtime migrations and schema refactors, or routine DB maintenance and CLI ops. Triggers on 'audita SQL', 'optimizar query', 'migración de esquema', 'diseñar tabla', 'índice', 'slow query'."
 author: u1pns
 license: MIT (Copyright (c) 2026 u1pns)
 ---
